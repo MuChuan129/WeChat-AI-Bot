@@ -1,15 +1,40 @@
-# Group Relay · 豆灵 2.22
+# 豆灵 · WeChat AI Bot
 
-Windows 微信群助手，支持群内问答、引用图片、文件处理、在线检索、限定桌面操作和本机语音合成。
+Windows 微信群机器人。群里 @豆灵，可以看图、读文件、查新闻、制作表格，也可以用中文语音回复。
 
-## 使用前
+**[下载安装版 MSI](https://github.com/MuChuan129/WeChat-AI-Bot/releases/latest/download/WeChat-AI-Bot-Setup.msi)**　·　[免安装 EXE](https://github.com/MuChuan129/WeChat-AI-Bot/releases/latest/download/WeChat-AI-Bot.exe)　·　[所有版本与校验值](https://github.com/MuChuan129/WeChat-AI-Bot/releases)　·　[English](docs/English.md)
 
-本项目通过 Windows UI 自动化操作微信，默认仅面向一个三人群。公开版使用「机器人示例群」作为占位名。构建前请统一替换源码和测试中的群名，先用手动模式核对账号、成员和目标窗口。使用外部模型处理问题时，相关文字和附件可能发给相应服务。
+Windows 10/11 x64 · 适配微信桌面版 4.2.1.11 · 自备模型账号 · 非微信官方产品
 
-## 构建
+![豆灵控制台，虚构群名与模拟对话演示](docs/demo.gif)
 
-1. 阅读 [Windows 客户端说明](group-relay-2.22-final-20261229T201057/source/README.md)，安装依赖。
-2. 准备 sherpa-onnx 的 Kokoro 中文 v1.1 int8 语音包，在 source 目录执行 `python prepare_voice.py <解压目录>`，再执行 `.\build.ps1`。
-3. 可选的 [Serena 本机加速模块](Qwen3-TTS-Local/README.txt) 使用 Qwen3-TTS 0.6B CustomVoice，需要兼容的 NVIDIA GPU。原生语音条需要 VB-CABLE。
+*界面演示使用虚构群名和模拟消息。[查看静态截图](docs/panel.png)*
 
-仓库仅提供源码和构建说明，不含模型权重、个人配置、聊天记录和可执行文件。第三方语音组件的许可见 [VOICE-LICENSE](group-relay-2.22-final-20261229T201057/source/VOICE-LICENSE)。
+## 第一次使用
+
+1. 上方两个版本任选一个。推荐双击 MSI，安装后从桌面打开 **WeChat AI Bot**。免安装版直接运行 EXE。两者都自带基础语音和运行环境。文件未做代码签名，请先核对发布页的 SHA-256。
+2. 在电脑微信打开目标群。在豆灵首次配置窗口输入完整群名、群人数（含机器人，3～500 人）。使用唯一的群名。一次只服务一个群，不要在大型群直接试运行。
+3. 点「绑定微信号」，输入机器人账号的微信号。使用自己的 ChatGPT 账号登录，选择可用模型。模型权限、额度和第三方费用由对应服务决定。
+4. 检查群名、人数、账号、机器人群昵称，再点「开始监听并自动回复」。先在测试群发一条新消息。保持微信登录和桌面解锁。
+5. 换群或人数改变时，先停止监听，点「更换群聊」，重新打开程序。每组群名和人数有独立的本机配置。
+
+## 可以这样问
+
+| 目的 | 群内示例 |
+| --- | --- |
+| 识图 | 引用图片后发「@豆灵 帮我看一下这道题」 |
+| 读文件 | 发文档后紧接着发「@豆灵 整理成五条要点」 |
+| 生成文件 | @豆灵 制作一份七天复习计划，发 Excel |
+| 在线检索 | @豆灵 查一下最近的 AI 新闻，附上来源 |
+| 本机语音 | @豆灵 用语音说一句晚安 |
+
+## 可选功能
+
+- **Serena 高级语音**　使用 MSI 安装后按 Win + R，输入 `%LOCALAPPDATA%\WeChat-AI-Bot`，打开 Install-Serena.cmd，按提示下载。需要联网、winget、NVIDIA 兼容驱动，建议至少 6 GB 显存、20 GB 可用磁盘。脚本使用当前用户默认路径下的 Python 3.12，模型固定为 Qwen3-TTS 0.6B CustomVoice。完成后在顶部选择 Serena。检测到已有独立语音环境时会复用。
+- **微信语音条**　需要 [VB-CABLE](https://vb-audio.com/Cable/) 和微信语音入口。未就绪时可能发送 WAV 文件。录制会占用实际播放时间。
+- **电脑操作**　默认关闭。在「成员称呼」核对或填写两位可信成员的微信号，保存时明确授权。仅支持限定指令，例如打开计算器。成员档案和电脑授权只支持两人，群人数设置不扩展此权限。
+- **隐私**　群内问题、引用图片、附件内容和相关上下文可能发给所选服务。联网检索会发送查询词，回复对全群可见。启用前请告知群成员。微信升级可能影响窗口识别，请先小范围验证。
+
+[详细操作指南](client/source/README.md) · [从源码构建](docs/Build.md) · [依赖声明](docs/Notices.txt)
+
+本项目提供源代码供查看，未指定项目整体的开源许可证。第三方组件遵循各自许可。

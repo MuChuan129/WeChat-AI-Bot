@@ -151,7 +151,7 @@ class ProviderRegistry:
     """
     def __init__(self, path=None, legacy=None):
         self.path = Path(path) if path is not None else (
-            Path(os.getenv("LOCALAPPDATA", ".")) / "GroupRelay" / "providers.json")
+            Path(os.getenv("LOCALAPPDATA", ".")) / os.getenv("GR_PROFILE","WeChatAIBot") / "providers.json")
         # A custom path also gets an isolated legacy sibling, not the real
         # settings directory; synthetic tests never consult real credentials.
         self.legacy = legacy if legacy is not None else FallbackSettings(

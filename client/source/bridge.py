@@ -1,7 +1,7 @@
 """Private child process, no service, clipboard, database or persistent chat logs."""
 from dataclasses import dataclass, field
 from collections import deque
-import json
+import os,json
 import base64
 import hashlib
 from pathlib import Path
@@ -213,8 +213,8 @@ class Group:
             r = link.call("bind", binding=base64.b64encode(digest).decode("ascii"))
         else:
             r = link.call("group", channel=expected) if expected else link.call("group")
-        if not r.get("channel") or r.get("name")!="机器人示例群" or r.get("count")!=3:
-            raise Blocked("仅允许「机器人示例群」三人群，已停止。")
+        if not r.get("channel") or r.get("name")!=os.getenv("GR_GROUP","机器人示例群") or r.get("count")!=int(os.getenv("GR_SIZE","3")):
+            raise Blocked("当前群名或人数与设置不符，已停止。")
         return cls(r["channel"], r["name"], r["count"])
 
     def check(self):
@@ -442,4 +442,5 @@ class Tail:
                     is_self=bool(identity.get("self")), picture=picture,media=media)
                 return text
         return ""
+
 

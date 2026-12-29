@@ -9,6 +9,10 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 
+import os
+if __name__=="__main__" and not any(a.startswith("--self-test") for a in sys.argv):
+    import setup_public
+    setup_public.configure("--configure" in sys.argv)
 from bridge import Group, Blocked, NetworkIssue
 from session import Options, user_error
 from parallel_session import run as run_parallel, has_inflight_work
@@ -35,7 +39,7 @@ class Panel:
     def __init__(self, root):
         self.root = root
         self.job = None
-        self.auto="--check-startup" not in sys.argv and "--manual" not in sys.argv
+        self.auto="--auto" in sys.argv and "--manual" not in sys.argv
         self.parked=False
         self.group = None
         self.catalog = []
@@ -104,10 +108,10 @@ class Panel:
         self.fallback_model.bind("<<ComboboxSelected>>",lambda _:self.select_fallback())
         self.fallback_label = self.label(left, "", 20, 529, 12, False, GRAY, 350)
         self.sync_settings_summary()
-        self.label(right, "02    仅限「机器人示例群」三人群", 20, 16, 17, True)
+        self.label(right, "02    "+os.getenv("GR_GROUP","指定群")[:10], 20, 16, 17, True)
         self.button(right, "重新检测", self.detect, 288, 12, 106, 33)
         self.room = self.label(right, "正在核对指定群…", 20, 55, 14, True, ACCENT, 370)
-        self.label(right,"双开时只使用已绑定的微信号。",20,81,12,False,GRAY)
+        self.button(right,"更换群聊",self.reconfigure,20,71,100,30,WHITE,ACCENT)
         self.button(right,"绑定微信号",self.bind_account,288,71,106,30,WHITE,ACCENT)
         self.label(right, "机器人在群里的昵称", 20, 111, 13, True)
         self.label(right, "监听模式", 266, 111, 13, True)
@@ -170,7 +174,7 @@ class Panel:
         for x in [12,21,30]:
             icon.create_oval(p(x),p(20),p(x+5),p(25),fill=DARK,outline="")
         self.label(bar,"Group Relay",84,12,23,True,WHITE)
-        self.label(bar,"微信群问答   /   直连版 2.22",85,45,12,False,"#bfdfda")
+        self.label(bar,"微信群问答   /   直连版 2.30",85,45,12,False,"#bfdfda")
         self.label(bar,"语音",300,29,13,True,WHITE)
         self.timbre=ttk.Combobox(bar,state="readonly",font=self.font(13),values=voice_local.NAMES)
         self.timbre.set(voice_local.current())
@@ -332,7 +336,7 @@ class Panel:
                 self.logbox.configure(state="disabled")
             elif kind=="group":
                 self.group=data
-                caption=(f"微信号已核对   ·   {data.name[:22]}   ·   {data.count} 人" if data else "尚未连接，请在微信主窗口打开「机器人示例群」。")
+                caption=(f"微信号已核对   ·   {data.name[:22]}   ·   {data.count} 人" if data else "尚未连接，请在微信主窗口打开「指定群聊」。")
                 self.room.configure(text=caption,fg=ACCENT if data else GRAY)
                 self.update_start_state()
             elif kind=="account":
@@ -421,9 +425,17 @@ class Panel:
         self._member_edit_before = self.members.snapshot()
         edit_members(self)
 
+    def reconfigure(self):
+        if self.job or self.editor:
+            self.log("请先停止监听并关闭编辑窗口。")
+            return
+        if messagebox.askokcancel("更换群聊","将关闭程序。下次启动时重新选择群聊。每个群独立保存账号与授权。",parent=self.root):
+            (Path(os.environ["LOCALAPPDATA"])/"WeChatAIBot"/"target.json").unlink(missing_ok=True)
+            self.close()
+
     def bind_account(self):
         wxid=simpledialog.askstring("绑定机器人微信号",
-            "在机器人微信打开「机器人示例群」，关闭资料卡。\n输入机器人自己的微信号（非昵称），匹配成功后将替换本机绑定。\n仅本机核对，不会发给模型。",
+            "在机器人微信打开「指定群聊」，关闭资料卡。\n输入机器人自己的微信号（非昵称），匹配成功后将替换本机绑定。\n仅本机核对，不会发给模型。",
             parent=self.root,show="*")
         if wxid:
             self.detect(bind_id=wxid)
@@ -450,7 +462,7 @@ class Panel:
                         break
                     except Blocked as exc:
                         if i==39 or "绑定缺失" in str(exc):raise
-                        if not i%8:self.log("正在等待机器人微信登录并定位机器人示例群…")
+                        if not i%8:self.log("正在等待机器人微信登录并定位指定群聊…")
                         if self.cancel.wait(2):return
             else:
                 group=Group.connected(bind_id=bind_id)
@@ -579,7 +591,7 @@ class Panel:
 
 LEGACY_TITLE="Group Relay  ·  微信直连版"
 PREVIOUS_TITLE=LEGACY_TITLE+" 2.21"
-TITLE=LEGACY_TITLE+" 2.22"
+TITLE=LEGACY_TITLE+" 2.30"
 
 
 def main():

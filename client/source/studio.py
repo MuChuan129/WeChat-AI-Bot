@@ -1,6 +1,8 @@
 """Bounded group attachments. The model supplies content, never paths or executable code."""
 import base64, csv, io, json, re, os, zipfile, time, hashlib, subprocess, uuid
 from pathlib import Path
+import threading
+_pdf_lock=threading.RLock()
 from dataclasses import dataclass
 from bridge import SkipQuestion
 from PIL import Image, ImageOps
@@ -13,7 +15,7 @@ FOLLOW=r'上[一个次份]|这份|那份|刚才|之前|昨天|前面|再改|继�
 VOICE=r'用语音|语音总结|语音播报|语音介绍|语音说|语音告诉|念一下|用.{0,5}女声|用.{0,5}声音|语音(条|回复|回答|说|读|播报|念|发)|读出来|念给|朗读|说给我听|发.{0,6}语音|语音回|发声|语音讲'
 LIMIT=20*1024*1024
 MAX_CHARS=28000
-ROOT=Path(os.environ.get('LOCALAPPDATA','.'))/'GroupRelay'/'studio'
+ROOT=Path(os.environ.get('LOCALAPPDATA','.'))/os.getenv("GR_PROFILE","WeChatAIBot")/'studio'
 @dataclass(frozen=True)
 class Product:
     kind:str
@@ -88,19 +90,19 @@ def read_file(name,data):
     if ext in ('.jpg','.jpeg','.webp','.png','.bmp'):
         with Image.open(f) as im:pics.append(_jpeg(im))
     elif ext=='.pdf':
-        import pymupdf as fitz
-        with fitz.open(stream=data,filetype='pdf') as doc:
-            if doc.needs_pass:raise ValueError()
-            for i,page in enumerate(doc):
-                if i>=100: add('[仅取前100页]');break
-                txt=page.get_text()
+        import pypdfium2 as pdf
+        from threading import RLock
+        with _pdf_lock, pdf.PdfDocument(data) as doc:
+            for i in range(min(len(doc),100)):
+                page=doc[i]
+                txt=page.get_textpage().get_text_bounded()
                 if len(txt.strip())<30 and len(pics)<4:
-                    scale=min(2.0,1400/max(page.rect.width,page.rect.height))
-                    px=page.get_pixmap(matrix=fitz.Matrix(scale,scale),colorspace=fitz.csRGB,alpha=False)
-                    pics.append(_jpeg(Image.frombytes('RGB',(px.width,px.height),px.samples)))
+                    scale=min(2.0,1400/max(page.get_size()))
+                    pics.append(_jpeg(page.render(scale=scale).to_pil().copy()))
                     txt+=' [见附图]'
                 elif len(txt.strip())<30:txt+=' [未展开扫描页]'
                 if add('第%d页 '%(i+1)+txt):break
+            if len(doc)>100:add('[仅取前100页]')
     elif ext in ('.docx','.xlsx','.pptx'):
         with zipfile.ZipFile(f) as z:
             if len(z.infolist())>4000 or sum(e.file_size for e in z.infolist())>60000000:raise ValueError()
@@ -229,23 +231,27 @@ def make(kind,raw):
                 box(1.55,2.32+j*.75,11,.68,t.lstrip('- '),20,'233744')
         prs.save(out)
     elif kind=='pdf':
-        import pymupdf as fitz
-        d=fitz.open()
+        from reportlab.pdfgen.canvas import Canvas
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+        pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'))
+        d=Canvas(out,pagesize=(595,842))
         y=900
         for i,l in enumerate(lines):
             pt=21 if not i else 15 if l.startswith('#') else 11
             s=clean(l)
             while s:
                 if y>770:
-                    page=d.new_page(width=595,height=842)
-                    page.draw_line((50,49),(545,49),color=(.08,.5,.43),width=2)
-                    page.insert_text((510,802),str(len(d)),fontsize=10)
+                    if i or s!=clean(l):d.showPage()
+                    d.line(50,793,545,793)
+                    d.drawString(510,40,str(d.getPageNumber()))
                     y=84
                 n=int(480/pt)
-                page.insert_text((50,y),s[:n],fontsize=pt,fontname='china-s',color=(.05,.3,.29) if pt>11 else (.12,.19,.23))
+                d.setFont('STSong-Light',pt)
+                d.drawString(50,842-y,s[:n])
                 s=s[n:];y+=pt*1.63
             y+=6
-        out.write(d.tobytes(deflate=True));d.close()
+        d.save()
     elif kind=='png':
         from PIL import ImageDraw,ImageFont
         import textwrap

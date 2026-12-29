@@ -13,7 +13,7 @@ def stop():
     _listener=None
     client.stop()
 _pack=Path(__file__).resolve().with_name('voicepack')
-_config=Path(os.environ.get("LOCALAPPDATA","."))/"GroupRelay"/"voice-choice.txt"
+_config=Path(os.environ.get("LOCALAPPDATA","."))/os.getenv("GR_PROFILE","WeChatAIBot")/"voice-choice.txt"
 _lock=threading.Lock()
 _engine=None
 def current():

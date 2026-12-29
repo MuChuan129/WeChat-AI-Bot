@@ -1,10 +1,10 @@
-﻿# Offline candidate only. Freeze the approved source into a fresh 2.22-final stage first.
+﻿# Offline candidate only. Freeze the approved source into a fresh 2.30-final stage first.
 $ErrorActionPreference = 'Stop'
 $source = (Resolve-Path -LiteralPath $PSScriptRoot).Path
 $stage = Split-Path -Parent $source
 if ((Split-Path -Leaf $source) -ne 'source' -or
-    (Split-Path -Leaf $stage) -notmatch '^group-relay-2\.22-final-\d{8}T\d{4,6}$') {
-    throw 'Build only from the source directory in a new isolated 2.22-final candidate.'
+    (Split-Path -Leaf $stage) -notmatch '^group-relay-2\.30-final-\d{8}T\d{4,6}$') {
+    throw 'Build only from the source directory in a new isolated 2.30-final candidate.'
 }
 foreach($dir in @($source,$stage)){
     if((Get-Item -LiteralPath $dir).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'No reparse points in build paths'}
@@ -59,7 +59,7 @@ try {
 
     $icon=(Resolve-Path -LiteralPath 'GroupRelay.ico').Path
     $link=(Resolve-Path -LiteralPath 'WeChatLink.exe').Path
-    python -X utf8 -B -m PyInstaller --noconfirm --log-level WARN --onefile --windowed --name GroupRelay --distpath (Join-Path $stage 'dist') --specpath (Join-Path $stage 'spec') --workpath (Join-Path $stage 'work') --icon "$icon" --add-data "$icon;." --add-binary "$link;." --add-data "$source\voicepack;voicepack" --collect-binaries sherpa_onnx --exclude-module pandas --exclude-module matplotlib --exclude-module scipy --exclude-module torch --exclude-module cv2 --hidden-import PIL.ImageTk --hidden-import PIL._imagingtk (Resolve-Path -LiteralPath 'app.py').Path
+    python -X utf8 -B -m PyInstaller --noconfirm --log-level WARN --onefile --windowed --name GroupRelay --distpath (Join-Path $stage 'dist') --specpath (Join-Path $stage 'spec') --workpath (Join-Path $stage 'work') --icon "$icon" --add-data "$icon;." --add-binary "$link;." --add-data "$source\voicepack;voicepack" --collect-binaries sherpa_onnx --exclude-module pymupdf --exclude-module fitz --exclude-module PIL.ImageQt --exclude-module pandas --exclude-module matplotlib --exclude-module scipy --exclude-module torch --exclude-module cv2 --hidden-import PIL.ImageTk --hidden-import PIL._imagingtk (Resolve-Path -LiteralPath 'app.py').Path
     if ($LASTEXITCODE -ne 0){throw 'Packaging failed'}
 
     # Verify archive without launching it or importing Group Relay application modules.
@@ -74,7 +74,7 @@ z = a.open_embedded_archive('PYZ.pyz')
 main = marshal.loads(a.extract('app'))
 def norm(c):
     return c.replace(co_filename='', co_consts=tuple(norm(v) if isinstance(v, types.CodeType) else v for v in c.co_consts))
-modules = ('app', 'plan', 'bridge', 'session', 'demo', 'members', 'memory_window', 'preferences', 'profile_panel', 'profile_memory', 'fallback_panel', 'fallback_provider', 'provider_registry', 'parallel_session', 'parallel_scheduler', 'image_input', 'local_image_panel','studio','research','desktop_jobs','voice_local','serena_client')
+modules = ('app', 'plan', 'bridge', 'session', 'demo', 'members', 'memory_window', 'preferences', 'profile_panel', 'profile_memory', 'fallback_panel', 'fallback_provider', 'provider_registry', 'parallel_session', 'parallel_scheduler', 'image_input', 'local_image_panel','studio','research','desktop_jobs','voice_local','serena_client','setup_public')
 for n in modules:
     frozen = main if n == 'app' else z.extract(n)
     assert norm(frozen) == norm(compile((source / (n+'.py')).read_bytes(), '', 'exec')), n
@@ -94,7 +94,7 @@ def strings(c):
             yield v
         elif isinstance(v, types.CodeType):
             yield from strings(v)
-assert any('直连版 2.22' in s for s in strings(main)), 'Visible candidate version missing from app'
+assert any('直连版 2.30' in s for s in strings(main)), 'Visible candidate version missing from app'
 print('Frozen source, native adapter, icon, Pillow modules and absence of configs/tests verified.')
 print('Candidate SHA256:', hashlib.sha256(exe.read_bytes()).hexdigest())
 "@

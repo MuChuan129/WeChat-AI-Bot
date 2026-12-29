@@ -103,7 +103,7 @@ class FallbackSettings:
     """
     def __init__(self, path=None):
         self.path = Path(path) if path is not None else (
-            Path(os.getenv("LOCALAPPDATA", ".")) / "GroupRelay" / "fallback-settings.json")
+            Path(os.getenv("LOCALAPPDATA", ".")) / os.getenv("GR_PROFILE","WeChatAIBot") / "fallback-settings.json")
 
     def _record(self):
         try:

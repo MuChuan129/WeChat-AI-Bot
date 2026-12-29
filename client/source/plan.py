@@ -40,7 +40,7 @@ SUBSCRIPTION_INELIGIBLE = "当前账号、工作区或策略不允许使用 Chat
 ROUTE_DENIED = "当前 ChatGPT 推理方式未获支持或授权，未切换备用。"
 CAPABILITY_UNSUPPORTED = "ChatGPT 套餐不支持当前模型或请求功能，未切换备用，请检查模型设置。"
 UNKNOWN_PLAN_ERROR = "ChatGPT 套餐返回未识别的错误，无法确认额度耗尽，未切换备用。"
-STORE = Path(os.getenv("LOCALAPPDATA", ".")) / "GroupRelay" / "login.bin"
+STORE = Path(os.getenv("LOCALAPPDATA", ".")) / os.getenv("GR_PROFILE","WeChatAIBot") / "login.bin"
 
 
 class PictureRejected(SkipQuestion):

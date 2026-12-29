@@ -42,7 +42,7 @@ def edit(panel):
         return box
 
     label("记忆与规则",24,16,21,True)
-    label("只在「机器人示例群」群中使用。长期规则与备注会随提问发给模型，请勿写入隐私。",24,51,13,False,GRAY)
+    label("只在「指定群聊」群中使用。长期规则与备注会随提问发给模型，请勿写入隐私。",24,51,13,False,GRAY)
     period=tk.BooleanVar(w,value=style.no_stop)
     tk.Checkbutton(w,text="回复末尾不加句号（保留问号、感叹号和省略号）",
                    variable=period,fg=TEAL,bg="white",activebackground="white",

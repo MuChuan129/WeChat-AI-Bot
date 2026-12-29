@@ -6,8 +6,8 @@ from urllib.parse import quote_plus
 from dataclasses import dataclass
 from profile_memory import group_scope,member_scope
 import plan
-ROOT=Path.home()/'Documents'/'豆灵工作台'
-STATE=Path(os.environ.get('LOCALAPPDATA','.'))/'GroupRelay'
+ROOT=Path.home()/'Documents'/'豆灵公开版'/os.getenv('GR_PROFILE','WeChatAIBot')
+STATE=Path(os.environ.get('LOCALAPPDATA','.'))/os.getenv("GR_PROFILE","WeChatAIBot")
 _LOCK=threading.RLock()
 APPS={'计算器':'calc.exe','记事本':'notepad.exe','画图':'mspaint.exe','资源管理器':'explorer.exe','文件资源管理器':'explorer.exe'}
 @dataclass(frozen=True)

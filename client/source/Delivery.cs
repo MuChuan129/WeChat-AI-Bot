@@ -49,11 +49,11 @@ partial class WeChatLink {
             var w=A.FromHandle(h);
             if(w==null||w.Current.ClassName!="mmui::MainWindow")continue;
             var title=ById(w,Line+"current_chat_name_label");
-            if(title!=null&&title.Current.Name=="机器人示例群"){Wake(h);return;}
+            if(title!=null&&title.Current.Name==Target){Wake(h);return;}
             if(IsIconic(h) && title==null){Wake(h);Thread.Sleep(200);}
             var choices=w.FindAll(TreeScope.Descendants,new PropertyCondition(A.ControlTypeProperty,ControlType.ListItem))
                 .Cast<A>().Where(a=>a.Current.ClassName.ToLowerInvariant().Contains("session") &&
-                Regex.IsMatch(a.Current.Name,@"^机器人示例群(?:\s|$|\(|（)")).ToList();
+                Regex.IsMatch(a.Current.Name,@"^"+Regex.Escape(Target)+@"(?:\s|$|\(|（)")).ToList();
             if(choices.Count!=1)continue;
             Wake(h);
             if(ProfileKey(w)!=key)continue;
@@ -159,7 +159,7 @@ partial class WeChatLink {
             foreach(A e in box.FindAll(TreeScope.Descendants,Condition.TrueCondition)){
                 string n=e.Current.Name??"";
                 if(n.Contains(filename))file=true;
-                if(n.Contains("机器人示例群"))group=true;
+                if(n.Contains(Target))group=true;
             }
             if(!file&&!group)continue;
             CheckAnchor(v,req);v.CheckBinding();

@@ -65,7 +65,7 @@ def edit_profiles(panel):
     profiles = panel.profiles
     p = panel.p
     w = panel.editor = tk.Toplevel(panel.root)
-    w.title("个人/群档案 · 机器人示例群")
+    w.title("个人/群档案 · 指定群聊")
     w.configure(bg=WHITE)
     w.transient(panel.root)
     width, height = p(770), p(620)

@@ -114,7 +114,7 @@ def edit_members(panel):
     original=panel.members.snapshot()
     p=panel.p
     w=panel.editor=tk.Toplevel(panel.root)
-    w.title("成员称呼  ·  机器人示例群")
+    w.title("成员称呼  ·  指定群聊")
     w.configure(bg="white")
     w.transient(panel.root)
     w.resizable(False,False)
@@ -152,6 +152,13 @@ def edit_members(panel):
         except (Blocked,OSError) as exc:
             messagebox.showerror("成员称呼",str(exc) if isinstance(exc,Blocked) else "保存失败，请检查本机存储。",parent=w)
             return
+        import desktop_jobs
+        from profile_memory import group_scope
+        target=desktop_jobs.STATE/'desktop-members.bin'
+        target.unlink(missing_ok=True)
+        pair=group_scope([r.get('key') for r in panel.members.snapshot() if r.get('key')])
+        if pair and messagebox.askyesno("本机电脑操作","是否允许当前两位成员执行限定电脑操作？请核对两人身份。选择否会关闭电脑操作。",default="no",parent=w):
+            target.write_bytes(plan.protect(pair.encode()))
         panel.preferences.clear_recent()
         panel.log("成员称呼已保存，后续提问使用新称呼。")
         close()

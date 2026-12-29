@@ -103,17 +103,19 @@ partial class WeChatLink {
     const string Header="content_view.top_content_view.title_h_view.left_v_view.left_content_v_view.left_ui_.";
     const string Line=Header+"big_title_line_h_view.";
     const string Wrong="目标群或窗口已变化，已停止。";
-    const string NotBound="只允许「机器人示例群」三人群。请核对微信主窗口、群名和人数。";
+    internal static readonly string Target=Environment.GetEnvironmentVariable("GR_GROUP")??"机器人示例群";
+    internal static readonly int Size=int.Parse(Environment.GetEnvironmentVariable("GR_SIZE")??"3");
+    const string NotBound="只允许已配置的群。请核对微信主窗口、群名和人数。";
     internal static bool Allowed(string name, string count, string sub) {
-        return name=="机器人示例群" && (count=="(3)" || count=="（3）") && sub=="机器人示例群";
+        return name==Target && (count=="("+Size+")" || count=="（"+Size+"）") && sub==Target;
     }
     internal static void RequireSingle(int matches) {
-        Require(matches!=0,"未找到机器人群窗口，请在机器人微信打开「机器人示例群」，不要最小化。");
+        Require(matches!=0,"未找到机器人群窗口，请在机器人微信打开指定群聊，不要最小化。");
         Require(matches==1,Wrong);
     }
     const string AccountError="无法核对微信号，请关闭微信资料卡，打开机器人主窗口后重新检测。";
     internal static readonly string AccountPath=Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GroupRelay","wechat-account.bin");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),Environment.GetEnvironmentVariable("GR_PROFILE")??"WeChatAIBot","wechat-account.bin");
     internal static string Fingerprint(string id){
         Require(!String.IsNullOrWhiteSpace(id) && Regex.IsMatch(id.Trim(),@"^[a-zA-Z0-9_-]{5,64}$"),AccountError);
         return Hash("GroupRelay/WeChat/v1\n"+id.Trim().ToLowerInvariant());
@@ -224,7 +226,7 @@ partial class WeChatLink {
                 var w=A.FromHandle(h);
                 if(w==null || w.Current.ProcessId!=proc.Id || w.Current.ClassName!="mmui::MainWindow")continue;
                 var candidateTitle=ById(w,Line+"current_chat_name_label");
-                if(candidateTitle==null || candidateTitle.Current.Name.Trim()!="机器人示例群")continue;
+                if(candidateTitle==null || candidateTitle.Current.Name.Trim()!=Target)continue;
                 var candidateSize=ById(w,Line+"current_chat_count_label");
                 var candidateSub=ById(w,Header+"sub_title_");
                 if(candidateSize!=null && candidateSub!=null &&
@@ -235,7 +237,7 @@ partial class WeChatLink {
             if(!pinned){
                 string key=binding??BoundKey();
                 window=found.FirstOrDefault(w=>ProfileKey(w)==key);
-                Require(window!=null,"微信号不匹配，请用机器人账号打开「机器人示例群」并核对绑定。");
+                Require(window!=null,"微信号不匹配，请用机器人账号打开指定群聊并核对绑定。");
             } else {
                 RequireSingle(found.Count);
                 window=found[0];
@@ -244,8 +246,8 @@ partial class WeChatLink {
             size=ById(window,Line+"current_chat_count_label");
             sub=ById(window,Header+"sub_title_");
             CheckBinding();
-            name="机器人示例群";
-            count=3;
+            name=Target;
+            count=Size;
             list=ById(window,"chat_message_list");
             editor=ById(window,"chat_input_field");
             Require(list!=null && editor!=null && !list.Current.IsOffscreen && !editor.Current.IsOffscreen
