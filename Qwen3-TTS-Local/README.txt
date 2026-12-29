@@ -1,0 +1,1 @@
+本机加速语音源码，不包含模型、虚拟环境及个人配置。安装目录为 %LOCALAPPDATA%\Programs\Qwen3-TTS-Local，Python 3.12 虚拟环境目录为 venv。model 目录使用 https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice 的本地模型，含 speech_tokenizer。仅适配此版本、单请求、原始 0.9 温度及 top_k 50 的子模型。
