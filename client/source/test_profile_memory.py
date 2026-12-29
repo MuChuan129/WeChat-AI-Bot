@@ -47,11 +47,11 @@ class ProfileMemoryTests(unittest.TestCase):
         for invalid in (None, False, True, (True, False), (True,), ("yes", True), (1, True)):
             with self.assertRaises(Blocked):
                 self.store.set_enabled(self.group, True, consent=invalid)
-        self.assertIsNone(pm.member_scope("Q妹"))
+        self.assertIsNone(pm.member_scope("示例成员乙"))
         self.assertIsNone(pm.member_scope("身份未知"))
         self.assertIsNone(pm.member_scope(base64.b64encode(b"wrong").decode()))
         self.assertIsNone(pm.group_scope([self.ka, self.ka]))
-        self.assertIsNone(pm.group_scope([self.ka, "Q妹"]))
+        self.assertIsNone(pm.group_scope([self.ka, "示例成员乙"]))
         self.assertIsNone(pm.group_scope([self.ka]))
         self.assertFalse(self.path.exists())
         self.store.set_enabled(self.group, True, consent=(True, True))
