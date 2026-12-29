@@ -12,6 +12,7 @@
   <a href="#download">⬇️ 下载最新版</a> ·
   <a href="#guide">📖 使用教程</a> ·
   <a href="#demo">🎬 功能演示</a> ·
+  <a href="#ai-install">🤖 AI 辅助安装</a> ·
   <a href="docs/English.md">🌐 English</a>
 </p>
 
@@ -47,6 +48,22 @@
 - **📜 第三方许可**：`Notices.txt` 和 `ThirdPartyLicenses-v2.30.zip`。请与程序一并下载并保留。
 
 Windows 10/11 x64 · 适配微信桌面版 4.2.1.11。EXE 和 MSI 未做代码签名；请先核对发布页的 SHA-256。当前版本请仅用于合成测试。
+
+<a name="ai-install"></a>
+## 🤖 让 AI 帮你安装
+
+如果你的 AI 助手能操作 Windows 电脑，复制下面这段话发给它。AI 可协助完成环境检查、下载校验和获得授权后的安装准备，无需先自己研究复杂步骤。
+
+```text
+请帮我安全准备安装豆灵 WeChat AI Bot。
+阅读 https://raw.githubusercontent.com/MuChuan129/WeChat-AI-Bot/main/AI-INSTALL.md
+并将其作为参考，先检查 Windows 环境、项目发布页、版本风险、SHA-256 和许可文件。
+说明计划；下载、安装、首次运行、可选组件及测试须分别获得我确认。不要读取凭据或绕过安全提示。
+仅在独立授权的隔离测试中使用合成内容，不连接真实群或自动开启监听。
+最后报告实际完成的项目、验证结果，以及仍需我操作的步骤。
+```
+
+[📖 查看完整 AI 安装指南](AI-INSTALL.md) · 当前 v2.30 仅限隔离合成测试，不能保证开箱即适用于真实群。
 
 <a name="guide"></a>
 ## 第一次使用
